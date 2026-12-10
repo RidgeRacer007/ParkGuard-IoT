@@ -46,7 +46,6 @@ Full-stack basement parking fire, CNG leak, and EV fault monitoring platform bui
 | --- | --- | --- |
 | DHT22 Data | GPIO 4 | 60s baseline calibration on boot |
 | Piezo Buzzer | GPIO 25 | PWM alarm tones |
-| 5-LED Bar | GPIO 13, 14, 26, 27, 33 | Level 0-3 visual indicator |
-| MQ-135 Analog | GPIO 34 | Via 10kΩ + 20kΩ voltage divider (<= 3.3V) |
-| MQ-4 Analog | GPIO 35 | Via 10kΩ + 20kΩ voltage divider (<= 3.3V) |
+| MQ-4 Analog | GPIO 34 | Via 10kΩ + 15kΩ voltage divider (<= 3.3V) |
+| MQ-135 Analog | GPIO 35 | Via 10kΩ + 15kΩ voltage divider (<= 3.3V) |
 | CAM Trigger Out | GPIO 16 | Pulses HIGH -> ESP32-CAM GPIO 13 on Level 2+ |
