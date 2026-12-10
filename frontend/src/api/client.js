@@ -1,5 +1,6 @@
 const TOKEN_KEY = "parkguard_jwt";
 const USER_KEY = "parkguard_user";
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
 
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY);
@@ -34,7 +35,7 @@ async function apiFetch(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(data.error || `Request failed (${res.status})`);
@@ -71,5 +72,6 @@ export const api = {
     apiFetch("/api/phone-location", {
       method: "POST",
       body: JSON.stringify(payload)
-    })
+    }),
+  getSystemCloud: () => apiFetch("/api/system/cloud")
 };

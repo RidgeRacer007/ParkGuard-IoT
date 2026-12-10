@@ -57,8 +57,18 @@ export default function SnapshotModal({ incident, onClose, onAcknowledge }) {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-200/60">
-          <div className="font-mono">
-            Captured: {new Date(incident.created_at).toLocaleString()}
+          <div className="flex flex-wrap items-center gap-2 font-mono">
+            <span>Captured: {new Date(incident.created_at).toLocaleString()}</span>
+            {photoSrc && photoSrc.startsWith("https://") && (
+              <a
+                href={photoSrc}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded border border-emerald-700/80 bg-emerald-950/60 px-2 py-0.5 text-[11px] text-emerald-300 hover:border-emerald-400"
+              >
+                S3 Pre-Signed HTTPS ↗
+              </a>
+            )}
           </div>
           {incident.id && !incident.acknowledged_at && (
             <button

@@ -6,13 +6,17 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# Optional: once your Node.js + Express backend is live on EC2/HTTPS,
-# uncomment and replace with your API domain to proxy /api/* calls through Netlify:
-# [[redirects]]
-#   from = "/api/*"
-#   to = "https://parkguard.yourdomain.com/api/:splat"
-#   status = 200
-#   force = true
+[[redirects]]
+  from = "/api/*"
+  to = "https://remains-documents-capable-benefit.trycloudflare.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/uploads/*"
+  to = "https://remains-documents-capable-benefit.trycloudflare.com/uploads/:splat"
+  status = 200
+  force = true
 
 [[redirects]]
   from = "/*"

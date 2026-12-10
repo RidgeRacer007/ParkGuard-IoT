@@ -1,5 +1,68 @@
 import React, { useEffect, useRef, useState } from "react";
+import { api } from "../api/client";
 import { SYSTEM_ARCHITECTURE } from "../data/referenceData";
+
+const DEFAULT_CLOUD_LINKS = {
+  dashboardUrl:
+    import.meta.env.VITE_CLOUD_FRONTEND_URL || "https://parkguard-iot.netlify.app",
+  apiUrl:
+    import.meta.env.VITE_CLOUD_API_URL ||
+    "https://remains-documents-capable-benefit.trycloudflare.com",
+  s3ApiUrl:
+    import.meta.env.VITE_CLOUD_S3_URL ||
+    "https://ours-dairy-movie-ceremony.trycloudflare.com",
+  rustfsUserGroupsUrl:
+    import.meta.env.VITE_CLOUD_RUSTFS_CONSOLE_URL ||
+    "https://figures-cooper-containing-collapse.trycloudflare.com/rustfs/console/user-groups/",
+  rustfsUsersUrl:
+    import.meta.env.VITE_CLOUD_RUSTFS_USERS_URL ||
+    "https://figures-cooper-containing-collapse.trycloudflare.com/rustfs/console/users/",
+  rustfsBucketsUrl:
+    import.meta.env.VITE_CLOUD_RUSTFS_BUCKETS_URL ||
+    "https://figures-cooper-containing-collapse.trycloudflare.com/rustfs/console/browser/parkguard-bay-snapshots",
+  mailpitUrl:
+    import.meta.env.VITE_CLOUD_MAILPIT_URL ||
+    "https://great-rachel-transaction-lucas.trycloudflare.com/",
+  monitUrl:
+    import.meta.env.VITE_CLOUD_MONIT_URL ||
+    "https://circle-trails-footage-mods.trycloudflare.com/",
+  githubActionsUrl: "https://github.com/RidgeRacer007/ParkGuard-IoT/actions"
+};
+
+const DEFAULT_S3_IAM = {
+  bucket: "parkguard-bay-snapshots",
+  presignTtlSeconds: 300,
+  activeServiceAccount: "parkguard-api",
+  users: [
+    {
+      username: "parkguard-api",
+      policy: "readwrite",
+      groups: ["parkguard-services", "parkguard-operators"],
+      purpose: "Backend Express API snapshot uploads & 5-min pre-signed URLs"
+    },
+    {
+      username: "watchman-viewer",
+      policy: "readonly",
+      groups: ["parkguard-viewers", "parkguard-operators"],
+      purpose: "Read-only Watchman snapshot audit access"
+    },
+    {
+      username: "manager-admin",
+      policy: "consoleAdmin",
+      groups: ["parkguard-operators"],
+      purpose: "Manager bucket governance & RustFS console administration"
+    }
+  ],
+  groups: [
+    { name: "parkguard-services", policy: "readwrite", members: ["parkguard-api"] },
+    { name: "parkguard-viewers", policy: "readonly", members: ["watchman-viewer"] },
+    {
+      name: "parkguard-operators",
+      policy: "readwrite",
+      members: ["parkguard-api", "watchman-viewer", "manager-admin"]
+    }
+  ]
+};
 
 const CLOUD_PIECES = [
   {
@@ -125,10 +188,26 @@ export default function SystemTab() {
   const [selectedPieceId, setSelectedPieceId] = useState("vpc");
   const [activeTraceIdx, setActiveTraceIdx] = useState(0);
   const [isSimulating, setIsSimulating] = useState(false);
+  const [cloudLinks, setCloudLinks] = useState(DEFAULT_CLOUD_LINKS);
+  const [s3Iam, setS3Iam] = useState(DEFAULT_S3_IAM);
+  const [liveSyncSource, setLiveSyncSource] = useState("build-env");
   const timerRef = useRef(null);
 
   useEffect(() => {
+    let active = true;
+    api
+      .getSystemCloud()
+      .then((res) => {
+        if (!active || !res) return;
+        if (res.cloudLinks) setCloudLinks((prev) => ({ ...prev, ...res.cloudLinks }));
+        if (res.s3Iam) setS3Iam(res.s3Iam);
+        setLiveSyncSource("live-api");
+      })
+      .catch(() => {
+        // Use deployed fallback environment links when backend is unreachable
+      });
     return () => {
+      active = false;
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, []);
@@ -167,6 +246,156 @@ export default function SystemTab() {
           Interactive walkthrough of the 5 AWS Cloud pieces plus the full roadmap.sh/full-stack architecture.
         </p>
       </div>
+
+      {/* Deployed Cloud Consoles & RustFS IAM RBAC */}
+      <section className="rounded-xl border border-emerald-800/70 bg-[#09130f] p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-mono uppercase text-emerald-400/70">
+              Live Deployed HTTPS Endpoints &amp; Object Storage IAM
+            </p>
+            <h2 className="text-lg font-semibold text-white">
+              Cloud Consoles, API &amp; RustFS Users / User Groups
+            </h2>
+          </div>
+          <span className="rounded-full border border-emerald-700 bg-[#050a08] px-3 py-1 font-mono text-xs text-emerald-300">
+            {liveSyncSource === "live-api" ? "LIVE BACKEND SYNCED" : "DEPLOYED CLOUD CONFIG"}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            {
+              title: "Control Room UI (Netlify)",
+              href: cloudLinks.dashboardUrl,
+              tag: "FRONTEND",
+              desc: "Hosted HTTPS React + Chart.js dashboard with /api/* proxy."
+            },
+            {
+              title: "ParkGuard REST API (/api/health)",
+              href: `${cloudLinks.apiUrl}/api/health`,
+              tag: "EXPRESS + PG + REDIS",
+              desc: "Handles telemetry ingestion, JWT auth, and 5-min S3 pre-signing."
+            },
+            {
+              title: "RustFS S3 User Groups & IAM",
+              href: cloudLinks.rustfsUserGroupsUrl,
+              tag: "S3 CONSOLE",
+              desc: "Manage parkguard-services, parkguard-viewers & parkguard-operators groups."
+            },
+            {
+              title: "RustFS S3 Users & Buckets",
+              href: cloudLinks.rustfsUsersUrl,
+              tag: "S3 BUCKET + IAM",
+              desc: `Bucket '${s3Iam.bucket}' using service user '${s3Iam.activeServiceAccount}'.`
+            },
+            {
+              title: "SES Email Inbox (Mailpit)",
+              href: cloudLinks.mailpitUrl,
+              tag: "ALERTS & ESCALATION",
+              desc: "Receives Watchman L2/L3 emails and 60s Manager escalation alerts."
+            },
+            {
+              title: "Monit Process Auto-Healer",
+              href: cloudLinks.monitUrl,
+              tag: "AUTO-HEALING",
+              desc: "Monitors PostgreSQL, Redis/Valkey, RustFS S3 & Mailpit (admin/parkguard)."
+            }
+          ]
+            .filter((item) => item.href && item.href.startsWith("https://"))
+            .map((item) => (
+              <a
+                key={item.title}
+                href={item.href}
+                target="_blank"
+                rel="noreferrer"
+                className="group rounded-xl border border-emerald-900/70 bg-[#050a08] p-3.5 hover:border-emerald-400 transition-colors"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] text-emerald-400">{item.tag}</span>
+                  <span className="font-mono text-[11px] text-emerald-300 group-hover:translate-x-0.5 transition-transform">
+                    Open HTTPS ↗
+                  </span>
+                </div>
+                <div className="mt-1 text-sm font-bold text-white">{item.title}</div>
+                <p className="mt-1 text-xs text-emerald-100/70">{item.desc}</p>
+                <div className="mt-2 truncate font-mono text-[10px] text-emerald-300/80">
+                  {item.href}
+                </div>
+              </a>
+            ))}
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="rounded-xl border border-emerald-900/70 bg-[#050a08] p-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-emerald-300">RustFS IAM Users</h3>
+              <a
+                href={cloudLinks.rustfsUsersUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="font-mono text-[11px] text-emerald-400 hover:underline"
+              >
+                Open Users ↗
+              </a>
+            </div>
+            <div className="space-y-2">
+              {s3Iam.users.map((u) => (
+                <div
+                  key={u.username}
+                  className="rounded-lg border border-emerald-950 bg-[#09130f] px-3 py-2 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-white">{u.username}</span>
+                    <span className="rounded border border-emerald-700 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                      policy: {u.policy}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-[11px] text-emerald-100/70">{u.purpose}</div>
+                  <div className="mt-1 font-mono text-[10px] text-amber-300/85">
+                    Groups: {u.groups.join(", ")}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-emerald-900/70 bg-[#050a08] p-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-emerald-300">RustFS User Groups</h3>
+              <a
+                href={cloudLinks.rustfsUserGroupsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="font-mono text-[11px] text-emerald-400 hover:underline"
+              >
+                Open User Groups ↗
+              </a>
+            </div>
+            <div className="space-y-2">
+              {s3Iam.groups.map((g) => (
+                <div
+                  key={g.name}
+                  className="rounded-lg border border-emerald-950 bg-[#09130f] px-3 py-2 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-white">{g.name}</span>
+                    <span className="rounded border border-emerald-700 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                      {g.policy}
+                    </span>
+                  </div>
+                  <div className="mt-1 font-mono text-[11px] text-emerald-100/75">
+                    Members: {g.members.join(", ")}
+                  </div>
+                </div>
+              ))}
+              <div className="rounded-lg border border-emerald-950/80 bg-[#09130f] px-3 py-2 font-mono text-[11px] text-emerald-200/80">
+                Bucket: {s3Iam.bucket} &bull; CORS: * (GET/PUT/HEAD) &bull; Pre-Sign TTL: {s3Iam.presignTtlSeconds}s
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Interactive 5 Cloud Pieces Explorer */}
       <section className="rounded-xl border border-emerald-800/70 bg-[#09130f] p-5 space-y-4">

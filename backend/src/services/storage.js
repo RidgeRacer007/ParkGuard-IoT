@@ -8,12 +8,22 @@ import { config } from "../config.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const LOCAL_UPLOADS_DIR = path.resolve(__dirname, "../../uploads");
 
-const s3Client = config.s3Bucket
-  ? new S3Client({ region: config.awsRegion })
-  : null;
+function buildS3Client(endpoint) {
+  if (!config.s3Bucket) return null;
+  return new S3Client({
+    region: config.awsRegion,
+    ...(endpoint ? { endpoint, forcePathStyle: true } : {})
+  });
+}
+
+const s3Client = buildS3Client(config.s3Endpoint);
+const s3PresignClient =
+  config.s3PublicEndpoint && config.s3PublicEndpoint !== config.s3Endpoint
+    ? buildS3Client(config.s3PublicEndpoint)
+    : s3Client;
 
 /**
- * Stores a JPEG snapshot either in AWS S3 (when S3_BUCKET is set) or locally in /uploads.
+ * Stores a JPEG snapshot either in AWS S3 / RustFS (when S3_BUCKET is set) or locally in /uploads.
  * Returns the storage key saved in incidents.photo_s3_key.
  */
 export async function saveSnapshot(bayCode, buffer) {
@@ -38,16 +48,16 @@ export async function saveSnapshot(bayCode, buffer) {
 }
 
 /**
- * Generates a 5-minute S3 pre-signed URL or local /uploads URL for the React modal.
+ * Generates a 5-minute S3 pre-signed URL (using S3_PUBLIC_ENDPOINT when set) or local /uploads URL.
  */
 export async function resolveSnapshotUrl(key) {
   if (!key) return null;
-  if (s3Client && config.s3Bucket && key.startsWith("snapshots/")) {
+  if (s3PresignClient && config.s3Bucket && key.startsWith("snapshots/")) {
     const command = new GetObjectCommand({
       Bucket: config.s3Bucket,
       Key: key
     });
-    return getSignedUrl(s3Client, command, { expiresIn: 300 });
+    return getSignedUrl(s3PresignClient, command, { expiresIn: 300 });
   }
   return `/uploads/${path.basename(key)}`;
 }

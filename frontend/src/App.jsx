@@ -284,10 +284,25 @@ export default function App() {
   }
 
   async function handleConnectSerialBridge() {
+    const isLocalHost =
+      typeof window !== "undefined" &&
+      (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+    const bridgeBase = (
+      import.meta.env.VITE_SERIAL_BRIDGE_URL ||
+      (isLocalHost ? "http://localhost:3001" : "")
+    ).replace(/\/+$/, "");
+
+    if (!bridgeBase) {
+      setSerialStatus(
+        "On the HTTPS cloud app, click 'Connect USB Serial (COM4)' to stream directly from Chrome/Edge Web Serial."
+      );
+      return;
+    }
+
     try {
-      const res = await fetch("http://localhost:3001/api/serial/latest");
+      const res = await fetch(`${bridgeBase}/api/serial/latest`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const es = new EventSource("http://localhost:3001/api/serial/stream");
+      const es = new EventSource(`${bridgeBase}/api/serial/stream`);
       const parser = createSerialPacketParser();
       es.onmessage = (evt) => {
         try {
@@ -311,9 +326,9 @@ export default function App() {
       };
       serialReaderRef.current = { es };
       setSerialConnected(true);
-      setSerialStatus("Connected to local COM4 Bridge (http://localhost:3001).");
+      setSerialStatus(`Connected to Serial Bridge (${bridgeBase}).`);
     } catch {
-      setSerialStatus("Local COM4 Bridge not running. Run 'npm run serial' in /backend first.");
+      setSerialStatus(`Serial Bridge (${bridgeBase}) not reachable. Run 'npm run serial' in /backend or use USB Web Serial.`);
     }
   }
 

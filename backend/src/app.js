@@ -6,6 +6,7 @@ import demoRoutes from "./routes/demo.js";
 import incidentsRoutes from "./routes/incidents.js";
 import phoneLocationRoutes from "./routes/phoneLocation.js";
 import snapshotsRoutes from "./routes/snapshots.js";
+import systemRoutes from "./routes/system.js";
 import telemetryRoutes from "./routes/telemetry.js";
 import { LOCAL_UPLOADS_DIR } from "./services/storage.js";
 
@@ -27,6 +28,7 @@ export function createApp() {
   app.use("/api/incidents", incidentsRoutes);
   app.use("/api/demo", demoRoutes);
   app.use("/api/phone-location", phoneLocationRoutes);
+  app.use("/api/system", systemRoutes);
 
   app.use((err, _req, res, _next) => {
     console.error(err);

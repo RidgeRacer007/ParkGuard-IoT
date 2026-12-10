@@ -2,7 +2,10 @@ import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses";
 import { config } from "../config.js";
 
 const sesClient = config.sesFromEmail
-  ? new SESClient({ region: config.awsRegion })
+  ? new SESClient({
+      region: config.awsRegion,
+      ...(config.sesEndpoint ? { endpoint: config.sesEndpoint } : {})
+    })
   : null;
 
 export async function sendAlertEmail({ to, subject, textBody }) {
