@@ -266,7 +266,7 @@ export const SYSTEM_ARCHITECTURE = [
   },
   {
     title: "React + Tailwind + Chart.js",
-    description: "7-tab Control Room UI with live gas/heat trends, Leaflet incident maps, 10-scenario bench, and Phone GPS + Mic tools."
+    description: "7-tab Control Room UI with live gas/heat trends, Leaflet incident maps, 10-scenario bench, and Phone GPS routing."
   },
   {
     title: "ESP32 + ESP32-CAM Nodes",

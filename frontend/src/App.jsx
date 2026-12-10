@@ -18,7 +18,7 @@ const TABS = [
   { id: "locations", label: "Locations" },
   { id: "response", label: "Response" },
   { id: "scenarios", label: "Scenarios" },
-  { id: "tools", label: "Phone GPS + Mic" },
+  { id: "tools", label: "Phone GPS" },
   { id: "system", label: "System" }
 ];
 
@@ -78,6 +78,10 @@ export default function App() {
   const [history, setHistory] = useState(buildInitialHistory);
   const [incidents, setIncidents] = useState([]);
   const [lastScenarioResult, setLastScenarioResult] = useState(null);
+  const [runningAllScenarios, setRunningAllScenarios] = useState(false);
+  const [activeScenarioId, setActiveScenarioId] = useState(null);
+  const [completedScenarioIds, setCompletedScenarioIds] = useState([]);
+  const runAllCancelRef = useRef(false);
   const [modalIncident, setModalIncident] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(() => new Date().toLocaleTimeString());
   const [apiConnected, setApiConnected] = useState(false);
@@ -315,32 +319,65 @@ export default function App() {
 
   async function handleRunScenario(sc) {
     const nowIso = new Date().toISOString();
+    setActiveScenarioId(sc.id);
+    setCompletedScenarioIds((prev) => (prev.includes(sc.id) ? prev : [...prev, sc.id]));
 
+    let apiRes = null;
     if (user && apiConnected) {
       try {
-        const apiRes = await api.runDemoScenario(sc.id);
-        setLastScenarioResult(apiRes);
+        apiRes = await api.runDemoScenario(sc.id);
       } catch {
         // Fallback to local state update below if offline
       }
     }
 
-    setLastScenarioResult({
-      scenario: sc.id,
-      bay_code: sc.bayCode,
-      reading: sc.reading,
-      classification: {
-        classification: sc.classification,
-        alert_level: sc.alert_level,
-        risk_score: sc.risk_score,
-        confidence: sc.confidence
-      },
-      note: sc.description,
-      timestamp: nowIso
-    });
+    const extraMeta =
+      sc.id === "network_outage"
+        ? {
+            offline_buffer_replayed: 3,
+            deduplicated_duplicates: 0,
+            event_hashes: ["buf-9d759d", "buf-394085", "buf-7c18a2"]
+          }
+        : sc.id === "spreading_fire"
+        ? { correlated_bays: ["B2-04", "B2-05"], correlation_window_sec: 300 }
+        : sc.id === "unwarranted_fire"
+        ? { event_window_active: false, verification_required: true }
+        : undefined;
 
-    setBays((prev) => {
-      const updated = prev.map((b) => {
+    setLastScenarioResult(
+      apiRes || {
+        scenario: sc.id,
+        bay_code: sc.id === "spreading_fire" ? "B2-04 & B2-05" : sc.bayCode,
+        reading: sc.reading,
+        classification: {
+          classification: sc.classification,
+          alert_level: sc.alert_level,
+          risk_score: sc.risk_score,
+          confidence: sc.confidence
+        },
+        ...(extraMeta ? { details: extraMeta } : {}),
+        note: sc.description,
+        timestamp: nowIso
+      }
+    );
+
+    setBays((prev) =>
+      prev.map((b) => {
+        if (sc.id === "normal") {
+          return {
+            ...b,
+            mq135_raw: sc.reading.mq135_raw,
+            mq4_raw: sc.reading.mq4_raw,
+            temp_c: sc.reading.temp_c,
+            humidity: sc.reading.humidity,
+            classification: "normal",
+            alert_level: 0,
+            risk_score: 12,
+            confidence: 97,
+            last_seen_at: nowIso
+          };
+        }
+
         if (sc.id === "spreading_fire") {
           return {
             ...b,
@@ -371,26 +408,47 @@ export default function App() {
           };
         }
         return b;
-      });
-      return updated;
-    });
+      })
+    );
 
-    setHistory((prev) => [
-      ...prev.slice(-39),
-      {
-        recorded_at: nowIso,
-        mq135_raw: sc.reading.mq135_raw,
-        mq4_raw: sc.reading.mq4_raw,
-        temp_c: sc.reading.temp_c
-      }
-    ]);
+    if (sc.id === "network_outage") {
+      const baseMs = Date.now();
+      setHistory((prev) => [
+        ...prev.slice(-37),
+        { recorded_at: new Date(baseMs - 6000).toISOString(), mq135_raw: 135, mq4_raw: 92, temp_c: 28.0 },
+        { recorded_at: new Date(baseMs - 3000).toISOString(), mq135_raw: 640, mq4_raw: 290, temp_c: 49.5 },
+        { recorded_at: nowIso, mq135_raw: sc.reading.mq135_raw, mq4_raw: sc.reading.mq4_raw, temp_c: sc.reading.temp_c }
+      ]);
+    } else {
+      setHistory((prev) => [
+        ...prev.slice(-39),
+        {
+          recorded_at: nowIso,
+          mq135_raw: sc.reading.mq135_raw,
+          mq4_raw: sc.reading.mq4_raw,
+          temp_c: sc.reading.temp_c
+        }
+      ]);
+    }
 
-    if (sc.alert_level >= 1) {
+    if (sc.id === "normal") {
+      setIncidents((prev) =>
+        prev.map((inc) =>
+          inc.acknowledged_at
+            ? inc
+            : {
+                ...inc,
+                acknowledged_at: nowIso,
+                acknowledged_by_email: "baseline-reset@parkguard.local"
+              }
+        )
+      );
+    } else if (sc.alert_level >= 1) {
       setIncidents((prev) => [
         {
-          id: Date.now(),
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           bay_id: sc.bayCode === "B2-05" ? 2 : 1,
-          bay_code: sc.bayCode,
+          bay_code: sc.id === "spreading_fire" ? "B2-04 & B2-05" : sc.bayCode,
           alert_level: sc.alert_level,
           classification: sc.classification,
           created_at: nowIso,
@@ -407,6 +465,25 @@ export default function App() {
     }
     lastAlertLevelRef.current = sc.alert_level;
     setLastUpdated(new Date().toLocaleTimeString());
+  }
+
+  async function handleRunAllScenarios() {
+    runAllCancelRef.current = false;
+    setRunningAllScenarios(true);
+    setCompletedScenarioIds([]);
+    for (const sc of SCENARIO_CARDS) {
+      if (runAllCancelRef.current) break;
+      await handleRunScenario(sc);
+      await new Promise((r) => setTimeout(r, 450));
+    }
+    setActiveScenarioId(null);
+    setRunningAllScenarios(false);
+  }
+
+  function handleStopRunAll() {
+    runAllCancelRef.current = true;
+    setRunningAllScenarios(false);
+    setActiveScenarioId(null);
   }
 
   async function handleAcknowledge(incidentId) {
@@ -606,7 +683,12 @@ export default function App() {
         {activeTab === "scenarios" && (
           <ScenariosTab
             lastScenarioResult={lastScenarioResult}
+            runningAll={runningAllScenarios}
+            activeScenarioId={activeScenarioId}
+            completedScenarioIds={completedScenarioIds}
             onRunScenario={handleRunScenario}
+            onRunAllScenarios={handleRunAllScenarios}
+            onStopRunAll={handleStopRunAll}
             onOpenResponse={() => setActiveTab("response")}
           />
         )}
