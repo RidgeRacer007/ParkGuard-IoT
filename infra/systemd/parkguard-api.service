@@ -1,0 +1,18 @@
+[Unit]
+Description=ParkGuard Node.js Express API
+After=network.target postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/parkguard/backend
+EnvironmentFile=/opt/parkguard/backend/.env
+ExecStart=/usr/bin/node /opt/parkguard/backend/src/server.js
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=parkguard-api
+
+[Install]
+WantedBy=multi-user.target

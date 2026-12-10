@@ -1,0 +1,7 @@
+aws_region         = "ap-south-1"
+allowed_ssh_cidr   = "YOUR_PUBLIC_IP/32"
+ssh_public_key     = "ssh-ed25519 AAAA... your-key"
+s3_bucket_name     = "parkguard-bay-snapshots-unique"
+route53_zone_id    = ""
+domain_name        = "parkguard.yourdomain.com"
+alert_sender_email = "alerts@yourdomain.com"

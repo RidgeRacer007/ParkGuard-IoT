@@ -1,0 +1,141 @@
+---
+- name: Provision ParkGuard Production Stack on Ubuntu
+  hosts: parkguard
+  become: true
+  vars:
+    app_dir: /opt/parkguard
+    repo_url: "https://github.com/YOUR_ORG/parkguard.git"
+    domain_name: "parkguard.yourdomain.com"
+    certbot_email: "admin@yourdomain.com"
+
+  tasks:
+    - name: Update apt cache and install base packages
+      apt:
+        update_cache: true
+        name:
+          - curl
+          - git
+          - build-essential
+          - postgresql
+          - postgresql-contrib
+          - redis-server
+          - nginx
+          - monit
+          - ufw
+          - certbot
+          - python3-certbot-nginx
+        state: present
+
+    - name: Add NodeSource 22.x repository
+      shell: curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+      args:
+        creates: /etc/apt/sources.list.d/nodesource.list
+
+    - name: Install Node.js
+      apt:
+        name: nodejs
+        state: present
+
+    - name: Configure UFW firewall (22, 80, 443 only)
+      ufw:
+        rule: allow
+        port: "{{ item }}"
+        proto: tcp
+      loop:
+        - "22"
+        - "80"
+        - "443"
+
+    - name: Enable UFW
+      ufw:
+        state: enabled
+        policy: deny
+
+    - name: Ensure PostgreSQL and Redis are started
+      service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop:
+        - postgresql
+        - redis-server
+
+    - name: Clone or update ParkGuard repository
+      git:
+        repo: "{{ repo_url }}"
+        dest: "{{ app_dir }}"
+        version: main
+      become_user: ubuntu
+
+    - name: Install backend production dependencies
+      npm:
+        path: "{{ app_dir }}/backend"
+        production: true
+      become_user: ubuntu
+
+    - name: Install frontend dependencies and build React dist
+      shell: npm ci && npm run build
+      args:
+        chdir: "{{ app_dir }}/frontend"
+      become_user: ubuntu
+
+    - name: Install systemd unit for parkguard-api
+      copy:
+        src: ../systemd/parkguard-api.service
+        dest: /etc/systemd/system/parkguard-api.service
+        mode: "0644"
+      notify: Reload systemd and restart parkguard-api
+
+    - name: Install Nginx site config
+      copy:
+        src: ../nginx/parkguard.conf
+        dest: /etc/nginx/sites-available/parkguard
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Enable Nginx site and remove default
+      file:
+        src: /etc/nginx/sites-available/parkguard
+        dest: /etc/nginx/sites-enabled/parkguard
+        state: link
+      notify: Reload nginx
+
+    - name: Remove default Nginx site
+      file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload nginx
+
+    - name: Install Monit rules
+      copy:
+        src: ../monit/parkguard.monitrc
+        dest: /etc/monit/conf-enabled/parkguard.monitrc
+        mode: "0600"
+      notify: Restart monit
+
+    - name: Ensure parkguard-api, nginx, and monit are enabled
+      service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop:
+        - parkguard-api
+        - nginx
+        - monit
+
+  handlers:
+    - name: Reload systemd and restart parkguard-api
+      systemd:
+        name: parkguard-api
+        daemon_reload: true
+        state: restarted
+
+    - name: Reload nginx
+      service:
+        name: nginx
+        state: reloaded
+
+    - name: Restart monit
+      service:
+        name: monit
+        state: restarted

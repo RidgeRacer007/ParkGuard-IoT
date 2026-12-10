@@ -1,0 +1,38 @@
+# Local scratch / selftest containing local Wi-Fi credentials
+cam_selftest/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+secrets.h
+**/secrets.h
+
+# Dependencies & build outputs
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+.vite/
+
+# Local runtime uploads & logs
+uploads/
+**/uploads/*.jpg
+**/uploads/*.jpeg
+**/uploads/*.png
+*.log
+.sim-offline-buffer.json
+
+# Terraform local state
+.terraform/
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

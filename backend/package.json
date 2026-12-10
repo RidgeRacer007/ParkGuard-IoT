@@ -1,0 +1,26 @@
+{
+  "name": "parkguard-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/db/seed.js",
+    "sim": "node cli-sim.js",
+    "serial": "node serial-bridge.js --port COM4 --baud 115200",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.744.0",
+    "@aws-sdk/client-ses": "^3.744.0",
+    "@aws-sdk/s3-request-presigner": "^3.744.0",
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.3",
+    "redis": "^4.7.0"
+  }
+}

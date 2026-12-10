@@ -1,0 +1,23 @@
+set daemon 30
+set logfile /var/log/monit.log
+
+check process parkguard-api matching "node /opt/parkguard/backend/src/server.js"
+  start program = "/bin/systemctl start parkguard-api"
+  stop program  = "/bin/systemctl stop parkguard-api"
+  if failed host 127.0.0.1 port 3000 protocol http request "/api/health" then restart
+  if 5 restarts within 5 cycles then timeout
+
+check process postgresql with pidfile /var/run/postgresql/postgresql-main.pid
+  start program = "/bin/systemctl start postgresql"
+  stop program  = "/bin/systemctl stop postgresql"
+  if failed host 127.0.0.1 port 5432 type tcp then restart
+
+check process redis-server with pidfile /var/run/redis/redis-server.pid
+  start program = "/bin/systemctl start redis-server"
+  stop program  = "/bin/systemctl stop redis-server"
+  if failed host 127.0.0.1 port 6379 type tcp then restart
+
+check process nginx with pidfile /var/run/nginx.pid
+  start program = "/bin/systemctl start nginx"
+  stop program  = "/bin/systemctl stop nginx"
+  if failed host 127.0.0.1 port 80 protocol http then restart

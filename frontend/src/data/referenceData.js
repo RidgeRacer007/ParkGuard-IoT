@@ -1,0 +1,327 @@
+export const SCENARIO_CARDS = [
+  {
+    id: "normal",
+    num: "01",
+    category: "BASELINE",
+    title: "Normal baseline",
+    description: "Routine air, gas, temperature and humidity readings.",
+    tag: "Level 0",
+    bayCode: "B2-04",
+    reading: { mq135_raw: 112, mq4_raw: 84, temp_c: 27.3, humidity: 54 },
+    classification: "normal",
+    alert_level: 0,
+    risk_score: 12,
+    confidence: 97
+  },
+  {
+    id: "exhaust",
+    num: "02",
+    category: "AIR QUALITY",
+    title: "Vehicle exhaust",
+    description: "Elevated gas reading without a fire signal.",
+    tag: "Trend check",
+    bayCode: "B2-04",
+    reading: { mq135_raw: 385, mq4_raw: 140, temp_c: 31.4, humidity: 51 },
+    classification: "exhaust",
+    alert_level: 1,
+    risk_score: 32,
+    confidence: 85
+  },
+  {
+    id: "firecracker_smoke",
+    num: "03",
+    category: "SEASONAL",
+    title: "Festival smoke",
+    description: "Short smoke event to review nuisance-alarm handling.",
+    tag: "Smoke check",
+    bayCode: "B2-04",
+    reading: { mq135_raw: 410, mq4_raw: 115, temp_c: 29.1, humidity: 44 },
+    classification: "firecracker_smoke",
+    alert_level: 1,
+    risk_score: 36,
+    confidence: 82
+  },
+  {
+    id: "cng_leak",
+    num: "04",
+    category: "GAS HAZARD",
+    title: "CNG / gas leak",
+    description: "High gas reading with a modest temperature change.",
+    tag: "Gas rise",
+    bayCode: "B2-04",
+    reading: { mq135_raw: 220, mq4_raw: 760, temp_c: 28.0, humidity: 53 },
+    classification: "cng_leak",
+    alert_level: 2,
+    risk_score: 74,
+    confidence: 90
+  },
+  {
+    id: "ev_fault",
+    num: "05",
+    category: "HEAT RISE",
+    title: "EV battery heat",
+    description: "Temperature climbs while air-quality readings change.",
+    tag: "Heat trend",
+    bayCode: "B2-04",
+    reading: { mq135_raw: 610, mq4_raw: 280, temp_c: 41.5, humidity: 44 },
+    classification: "ev_fault",
+    alert_level: 2,
+    risk_score: 78,
+    confidence: 88
+  },
+  {
+    id: "vehicle_fire",
+    num: "06",
+    category: "FIRE",
+    title: "Vehicle fire",
+    description: "Combined heat, gas and smoke readings at one node.",
+    tag: "High alert",
+    bayCode: "B2-04",
+    reading: { mq135_raw: 895, mq4_raw: 345, temp_c: 58.2, humidity: 33 },
+    classification: "vehicle_fire",
+    alert_level: 3,
+    risk_score: 91,
+    confidence: 94
+  },
+  {
+    id: "explosion",
+    num: "07",
+    category: "COMBINED HAZARD",
+    title: "Rapid fire / gas event",
+    description: "Fast rise in heat and gas with a smoke signal; heuristic check.",
+    tag: "Critical pattern",
+    bayCode: "B2-04",
+    reading: { mq135_raw: 950, mq4_raw: 640, temp_c: 64.0, humidity: 26 },
+    classification: "explosion",
+    alert_level: 3,
+    risk_score: 96,
+    confidence: 95
+  },
+  {
+    id: "unwarranted_fire",
+    num: "08",
+    category: "VERIFICATION",
+    title: "Unexpected fire signal",
+    description: "Fire signal appears outside a registered event window.",
+    tag: "Verify event",
+    bayCode: "B2-04",
+    reading: { mq135_raw: 840, mq4_raw: 310, temp_c: 54.5, humidity: 35 },
+    classification: "unwarranted_fire",
+    alert_level: 3,
+    risk_score: 89,
+    confidence: 91
+  },
+  {
+    id: "spreading_fire",
+    num: "09",
+    category: "MULTI-NODE",
+    title: "Fire spreading to neighbor",
+    description: "Two adjacent bay nodes report a matching fire pattern within 5 min.",
+    tag: "Escalation",
+    bayCode: "B2-05",
+    reading: { mq135_raw: 920, mq4_raw: 380, temp_c: 61.5, humidity: 30 },
+    classification: "spreading_fire",
+    alert_level: 3,
+    risk_score: 98,
+    confidence: 96
+  },
+  {
+    id: "network_outage",
+    num: "10",
+    category: "CONNECTIVITY",
+    title: "Network outage queue",
+    description: "Simulates LittleFS offline ring-buffer replay with Redis deduplication.",
+    tag: "Offline queue",
+    bayCode: "B2-04",
+    reading: { mq135_raw: 880, mq4_raw: 340, temp_c: 57.1, humidity: 33 },
+    classification: "vehicle_fire",
+    alert_level: 3,
+    risk_score: 90,
+    confidence: 93
+  }
+];
+
+export const REPORTED_INCIDENTS = [
+  {
+    num: "01",
+    type: "OPEN PARKING",
+    date: "29 May 2024",
+    title: "17 cars damaged at an open MCD parking lot",
+    location: "Mandawali · East Delhi, India",
+    source: "Hindustan Times",
+    url: "https://www.hindustantimes.com/cities/delhi-news/17-cars-damaged-in-fire-at-east-delhi-parking-lot-101716964800000.html"
+  },
+  {
+    num: "02",
+    type: "OPEN GARAGE",
+    date: "15 Mar 2024",
+    title: "17 vehicles caught fire in an open garage space",
+    location: "Bibwewadi · Pune, India",
+    source: "The Indian Express",
+    url: "https://indianexpress.com/article/cities/pune/17-vehicles-catch-fire-pune-9216000/"
+  },
+  {
+    num: "03",
+    type: "TRANSIT PARKING",
+    date: "30 Nov 2024",
+    title: "More than 200 two-wheelers charred in station parking",
+    location: "Cantt station · Varanasi, India",
+    source: "NDTV",
+    url: "https://www.ndtv.com/india-news/over-200-two-wheelers-gutted-in-massive-fire-at-varanasi-railway-station-parking-lot-7140000"
+  },
+  {
+    num: "04",
+    type: "PARKING GARAGE",
+    date: "22 Nov 2024",
+    title: "EV-linked apartment parking-garage fire",
+    location: "Frazier Avenue · Chattanooga, USA",
+    source: "City of Chattanooga Fire Department",
+    url: "https://chattanooga.gov/fire"
+  },
+  {
+    num: "05",
+    type: "MULTI-LEVEL GARAGE",
+    date: "10 Jun 2025",
+    title: "Garage fire damaged vehicles and a parking structure",
+    location: "Downtown · Nashville, USA",
+    source: "Associated Press",
+    url: "https://apnews.com/"
+  }
+];
+
+export const MUMBAI_HOTSPOTS = [
+  {
+    num: "01",
+    type: "UNDERGROUND PARKING",
+    date: "17 Oct 2025",
+    title: "EV buggy fire in underground parking",
+    place: "MMRDA parking, Free Press Journal Marg · Nariman Point",
+    lat: 18.9258,
+    lng: 72.8235,
+    source: "Free Press Journal",
+    url: "https://www.freepressjournal.in/mumbai"
+  },
+  {
+    num: "02",
+    type: "STATION PARKING",
+    date: "3 Sep 2025",
+    title: "More than 15 two-wheelers burned in station parking",
+    place: "Dadar station · outside platform 14",
+    lat: 19.0183,
+    lng: 72.8432,
+    source: "TV9 Marathi",
+    url: "https://www.tv9marathi.com/"
+  },
+  {
+    num: "03",
+    type: "FIRE / EXPLOSION",
+    date: "25 Mar 2025",
+    title: "LPG truck fire followed by cylinder explosions",
+    place: "PNGP Colony · near Maharashtra Nature Park, Dharavi",
+    lat: 19.0525,
+    lng: 72.8615,
+    source: "The Indian Express",
+    url: "https://indianexpress.com/section/cities/mumbai/"
+  },
+  {
+    num: "04",
+    type: "OPEN PARKING",
+    date: "16 Feb 2024",
+    title: "Parking-area fire damaged dozens of vehicles",
+    place: "Moksh Plaza area · S.V. Road, Borivali West",
+    lat: 19.226,
+    lng: 72.8547,
+    source: "Free Press Journal",
+    url: "https://www.freepressjournal.in/mumbai"
+  },
+  {
+    num: "05",
+    type: "OPEN PARKING",
+    date: "25 Dec 2023",
+    title: "Bike fire spread to 25–30 two-wheelers",
+    place: "Phoenix Mall open parking · Lower Parel",
+    lat: 18.9947,
+    lng: 72.8234,
+    source: "Hindustan Times",
+    url: "https://www.hindustantimes.com/cities/mumbai-news"
+  }
+];
+
+export const SYSTEM_ARCHITECTURE = [
+  {
+    title: "Node.js + Express API",
+    description: "REST API for telemetry ingestion, rule-based hazard classification, incident management, and snapshot routing."
+  },
+  {
+    title: "PostgreSQL Database",
+    description: "Relational schema storing users, registered bays, indexed time-series telemetry, and incident audit logs."
+  },
+  {
+    title: "Redis Cache & Correlator",
+    description: "30s live bay cache, 5-minute sorted-set spreading-fire detector, 60s alert cooldown, and replay deduplication."
+  },
+  {
+    title: "JWT & Device-Key Auth",
+    description: "bcrypt password hashing, Bearer JWT tokens for Watchman/Manager dashboards, and SHA-256 x-device-key for ESP32s."
+  },
+  {
+    title: "React + Tailwind + Chart.js",
+    description: "7-tab Control Room UI with live gas/heat trends, Leaflet incident maps, 10-scenario bench, and Phone GPS + Mic tools."
+  },
+  {
+    title: "ESP32 + ESP32-CAM Nodes",
+    description: "DHT22, MQ-135, MQ-4, 5-LED bar, buzzer, LittleFS offline ring buffer, and Level 2+ JPEG snapshot trigger."
+  },
+  {
+    title: "AWS S3 Private Snapshots",
+    description: "Stores ESP32-CAM JPEGs privately in S3 (or local /uploads in dev) and serves 5-minute pre-signed URLs."
+  },
+  {
+    title: "AWS SES Escalation Alerts",
+    description: "Emails Watchman immediately on Level 2/3 alarms and escalates to Manager after 60 seconds if unacknowledged."
+  },
+  {
+    title: "GitHub Actions + Monit",
+    description: "CI/CD pipeline running unit tests & Vite builds on push to main, paired with 30s Monit process auto-healing."
+  },
+  {
+    title: "Ansible + Terraform IaC",
+    description: "Reproducible AWS VPC, EC2, Security Groups, Route53, S3, SES, Nginx, and systemd provisioning."
+  }
+];
+
+export const MOCK_CAMERAS = [
+  {
+    id: "CAM-B2-04",
+    zone: "Basement B2 · East row",
+    subtitle: "Vehicle fire scenario · illustrative still",
+    overlayPill: "SIMULATED SCENE · B2-04 / EAST ROW",
+    bayCode: "B2-04",
+    defaultStatus: "ALERT",
+    time: "02:14:08",
+    image: "/assets/cctv-fire-mock.png",
+    lead: true
+  },
+  {
+    id: "CAM-ENTRY-01",
+    zone: "Entry gate · North",
+    subtitle: "Normal · mock status",
+    centerTitle: "ENTRY GATE",
+    bayCode: "ENTRY-01",
+    defaultStatus: "NORMAL",
+    time: "02:14:08",
+    image: "/assets/cctv-fire-mock.png",
+    cropClass: "object-left scale-110 opacity-45"
+  },
+  {
+    id: "CAM-RAMP-B2",
+    zone: "Level B2 · Neighbor Bay",
+    subtitle: "Smoke watch · mock status",
+    centerTitle: "LEVEL B2 RAMP",
+    bayCode: "B2-05",
+    defaultStatus: "WATCH",
+    time: "02:14:08",
+    image: "/assets/cctv-fire-mock.png",
+    cropClass: "object-right scale-110 opacity-45"
+  }
+];

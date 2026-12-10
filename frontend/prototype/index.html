@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParkGuard Control Room — Phase 1 Prototype</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">PG</span>
+      <div>
+        <h1>ParkGuard Control Room</h1>
+        <p class="subtitle">Basement B2 Multi-Hazard Monitoring (Vanilla JS Prototype)</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <label class="filter-label">
+        Bay Filter:
+        <select id="bay-filter">
+          <option value="ALL">All Bays</option>
+          <option value="B2-04">Bay B2-04</option>
+          <option value="B2-05">Bay B2-05</option>
+        </select>
+      </label>
+      <span id="system-pill" class="pill level-0">Level 0: Normal</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card scenario-panel" aria-label="Browser-side Scenario Tester">
+      <div class="panel-header">
+        <h2>Scenario Simulator</h2>
+        <span class="muted">Simulate sensor spikes without hardware</span>
+      </div>
+      <div class="scenario-buttons">
+        <button type="button" class="btn btn-normal" data-scenario="normal">Normal</button>
+        <button type="button" class="btn btn-warning" data-scenario="exhaust">Exhaust Spike</button>
+        <button type="button" class="btn btn-alarm" data-scenario="cng_leak">CNG Leak</button>
+        <button type="button" class="btn btn-emergency" data-scenario="vehicle_fire">Vehicle Fire</button>
+        <button type="button" class="btn btn-emergency" data-scenario="spreading_fire">Spreading Fire</button>
+        <button type="button" id="ack-btn" class="btn btn-ack" disabled>Acknowledge / I am at the scene</button>
+      </div>
+    </section>
+
+    <section class="grid-cards" aria-label="Live Telemetry Overview">
+      <article id="card-bay-status" class="card status-card level-0">
+        <div class="card-label">Bay Status (B2-04)</div>
+        <div id="status-level-text" class="metric-lg">Level 0: Normal</div>
+        <p id="status-desc" class="muted">All sensors within baseline range.</p>
+      </article>
+
+      <article id="card-event" class="card">
+        <div class="card-label">Detected Event</div>
+        <div id="detected-event" class="metric-lg">normal</div>
+        <p id="event-meta" class="muted">Classifier confidence: Baseline</p>
+      </article>
+
+      <article id="card-gas" class="card">
+        <div class="card-label">Gas &amp; Smoke Trends</div>
+        <div class="sensor-pair">
+          <div>
+            <span class="sensor-name">MQ-135 (Smoke / VOCs)</span>
+            <strong id="mq135-val" class="metric-md">112 ppm</strong>
+          </div>
+          <div>
+            <span class="sensor-name">MQ-4 (Methane / CNG)</span>
+            <strong id="mq4-val" class="metric-md">84 ppm</strong>
+          </div>
+        </div>
+        <p id="gas-trend-note" class="muted">Stable air quality</p>
+      </article>
+
+      <article id="card-climate" class="card">
+        <div class="card-label">Temperature &amp; Humidity (DHT22)</div>
+        <div class="sensor-pair">
+          <div>
+            <span class="sensor-name">Temperature</span>
+            <strong id="temp-val" class="metric-md">27.4 °C</strong>
+          </div>
+          <div>
+            <span class="sensor-name">Humidity</span>
+            <strong id="humidity-val" class="metric-md">54 %</strong>
+          </div>
+        </div>
+        <p id="climate-note" class="muted">Normal thermal gradient</p>
+      </article>
+    </section>
+
+    <section class="card table-card" aria-label="Incident and Escalation Queue">
+      <div class="panel-header">
+        <h2>Incident &amp; Escalation Table (Watchman &rarr; Manager)</h2>
+        <span id="incident-count" class="muted">0 active</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Bay</th>
+              <th>Alert Level</th>
+              <th>Event</th>
+              <th>Escalation Stage</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="incident-tbody">
+            <tr class="empty-row">
+              <td colspan="7">No incidents logged yet. Trigger a scenario above to test escalation.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
