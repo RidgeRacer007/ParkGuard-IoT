@@ -272,10 +272,10 @@ export default function SystemTab() {
               desc: "Hosted HTTPS React + Chart.js dashboard with /api/* proxy."
             },
             {
-              title: "ParkGuard REST API (/api/health)",
-              href: `${cloudLinks.apiUrl}/api/health`,
+              title: "ParkGuard REST API Portal",
+              href: cloudLinks.apiUrl,
               tag: "EXPRESS + PG + REDIS",
-              desc: "Handles telemetry ingestion, JWT auth, and 5-min S3 pre-signing."
+              desc: "Interactive API showcase with live Postgres/Redis telemetry, endpoints & tester."
             },
             {
               title: "RustFS S3 User Groups & IAM",
@@ -299,7 +299,7 @@ export default function SystemTab() {
               title: "Monit Process Auto-Healer",
               href: cloudLinks.monitUrl,
               tag: "AUTO-HEALING",
-              desc: "Monitors PostgreSQL, Redis/Valkey, RustFS S3 & Mailpit (admin/parkguard)."
+              desc: "Monitors PostgreSQL, Redis/Valkey, RustFS S3 & Mailpit (~30s auto-restart)."
             }
           ]
             .filter((item) => item.href && item.href.startsWith("https://"))

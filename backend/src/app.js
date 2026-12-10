@@ -5,6 +5,7 @@ import baysRoutes from "./routes/bays.js";
 import demoRoutes from "./routes/demo.js";
 import incidentsRoutes from "./routes/incidents.js";
 import phoneLocationRoutes from "./routes/phoneLocation.js";
+import portalRoutes from "./routes/portal.js";
 import snapshotsRoutes from "./routes/snapshots.js";
 import systemRoutes from "./routes/system.js";
 import telemetryRoutes from "./routes/telemetry.js";
@@ -18,9 +19,7 @@ export function createApp() {
   app.use(express.json({ limit: "2mb" }));
   app.use("/uploads", express.static(LOCAL_UPLOADS_DIR));
 
-  app.get("/api/health", (_req, res) => {
-    res.json({ status: "ok", service: "parkguard-api", uptime: process.uptime() });
-  });
+  app.use("/", portalRoutes);
 
   app.use("/api/auth", authRoutes);
   app.use("/api/telemetry", telemetryRoutes);
