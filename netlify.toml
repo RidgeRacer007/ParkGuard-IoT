@@ -1,0 +1,20 @@
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Optional: once your Node.js + Express backend is live on EC2/HTTPS,
+# uncomment and replace with your API domain to proxy /api/* calls through Netlify:
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://parkguard.yourdomain.com/api/:splat"
+#   status = 200
+#   force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
