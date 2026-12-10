@@ -1,3 +1,42 @@
+export const STUDY_BENCHMARKS = {
+  mq135: {
+    label: "Air / Smoke (MQ-135)",
+    unit: "ppm",
+    normalMax: 280,
+    alarmMin: 450,
+    criticalMin: 600,
+    maxScale: 1000,
+    basis: "ASHRAE 62.1 Garage Ventilation & Hanwei MQ-135 VOC Curve"
+  },
+  mq4: {
+    label: "Methane / CNG (MQ-4)",
+    unit: "ppm",
+    normalMax: 250,
+    alarmMin: 550,
+    criticalMin: 700,
+    maxScale: 1000,
+    basis: "EN 50194 / NFPA 88A Lower Explosive Limit (LEL) Watch"
+  },
+  temp: {
+    label: "Temperature (DHT22)",
+    unit: "°C",
+    normalMax: 37.0,
+    alarmMin: 38.0,
+    criticalMin: 48.0,
+    maxScale: 80.0,
+    basis: "UL 268 / SAE EV Thermal Runaway & Ambient Garage Limit"
+  },
+  humidity: {
+    label: "Humidity (DHT22)",
+    unit: "%",
+    normalMin: 40,
+    normalMax: 65,
+    criticalDrop: 36,
+    maxScale: 100,
+    basis: "ASHRAE Comfort / Dry-Plume Thermal Gradient Indicator"
+  }
+};
+
 export const SCENARIO_CARDS = [
   {
     id: "normal",
@@ -11,7 +50,8 @@ export const SCENARIO_CARDS = [
     classification: "normal",
     alert_level: 0,
     risk_score: 12,
-    confidence: 97
+    confidence: 97,
+    benchmarkVerdict: "All 4 metrics stay well below ASHRAE/NFPA safe ceilings — no alert triggered."
   },
   {
     id: "exhaust",
@@ -25,7 +65,8 @@ export const SCENARIO_CARDS = [
     classification: "exhaust",
     alert_level: 1,
     risk_score: 32,
-    confidence: 85
+    confidence: 85,
+    benchmarkVerdict: "MQ-135 (385 ppm) exceeds 280 ppm air benchmark while Temp (31.4°C) stays safe — Level 1 Warning only."
   },
   {
     id: "firecracker_smoke",
@@ -39,7 +80,8 @@ export const SCENARIO_CARDS = [
     classification: "firecracker_smoke",
     alert_level: 1,
     risk_score: 36,
-    confidence: 82
+    confidence: 82,
+    benchmarkVerdict: "MQ-135 (410 ppm) exceeds 280 ppm with a transient humidity dip — filtered to Level 1 nuisance watch."
   },
   {
     id: "cng_leak",
@@ -53,7 +95,8 @@ export const SCENARIO_CARDS = [
     classification: "cng_leak",
     alert_level: 2,
     risk_score: 74,
-    confidence: 90
+    confidence: 90,
+    benchmarkVerdict: "MQ-4 (760 ppm) exceeds 550 ppm CNG leak benchmark while Temp stays < 37°C — Level 2 Alarm + Camera!"
   },
   {
     id: "ev_fault",
@@ -67,7 +110,8 @@ export const SCENARIO_CARDS = [
     classification: "ev_fault",
     alert_level: 2,
     risk_score: 78,
-    confidence: 88
+    confidence: 88,
+    benchmarkVerdict: "Temp (41.5°C > 38°C) and MQ-135 (610 ppm > 450 ppm) exceed EV thermal off-gassing limits — Level 2 Alarm!"
   },
   {
     id: "vehicle_fire",
@@ -81,7 +125,8 @@ export const SCENARIO_CARDS = [
     classification: "vehicle_fire",
     alert_level: 3,
     risk_score: 91,
-    confidence: 94
+    confidence: 94,
+    benchmarkVerdict: "MQ-135 (895 ppm > 600), Temp (58.2°C > 48°C), and dry RH (33% < 36%) breach fire thresholds — Level 3 Emergency!"
   },
   {
     id: "explosion",
@@ -95,7 +140,8 @@ export const SCENARIO_CARDS = [
     classification: "explosion",
     alert_level: 3,
     risk_score: 96,
-    confidence: 95
+    confidence: 95,
+    benchmarkVerdict: "All 4 sensors breach critical limits (950 ppm, 640 ppm, 64.0°C, 26% RH) — immediate Level 3 blast alert!"
   },
   {
     id: "unwarranted_fire",
@@ -109,7 +155,8 @@ export const SCENARIO_CARDS = [
     classification: "unwarranted_fire",
     alert_level: 3,
     risk_score: 89,
-    confidence: 91
+    confidence: 91,
+    benchmarkVerdict: "MQ-135 (840 ppm) & Temp (54.5°C) exceed fire benchmarks outside scheduled window — Level 3 verification!"
   },
   {
     id: "spreading_fire",
@@ -123,7 +170,8 @@ export const SCENARIO_CARDS = [
     classification: "spreading_fire",
     alert_level: 3,
     risk_score: 98,
-    confidence: 96
+    confidence: 96,
+    benchmarkVerdict: "Adjacent bays B2-04 & B2-05 both exceed 600 ppm / 48°C inside 5-min Redis window — Level 3 Spreading Fire!"
   },
   {
     id: "network_outage",
@@ -137,7 +185,8 @@ export const SCENARIO_CARDS = [
     classification: "vehicle_fire",
     alert_level: 3,
     risk_score: 90,
-    confidence: 93
+    confidence: 93,
+    benchmarkVerdict: "Buffered offline samples exceed fire benchmarks (880 ppm, 57.1°C) on reconnect — replayed as Level 3!"
   }
 ];
 
