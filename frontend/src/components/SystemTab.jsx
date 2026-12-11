@@ -7,25 +7,25 @@ const DEFAULT_CLOUD_LINKS = {
     import.meta.env.VITE_CLOUD_FRONTEND_URL || "https://parkguard-iot.netlify.app",
   apiUrl:
     import.meta.env.VITE_CLOUD_API_URL ||
-    "https://effective-flu-burton-acceptance.trycloudflare.com",
+    "https://equality-coordinates-guitar-mba.trycloudflare.com",
   s3ApiUrl:
     import.meta.env.VITE_CLOUD_S3_URL ||
-    "https://cure-styles-halo-choose.trycloudflare.com",
+    "https://sec-maternity-polls-declared.trycloudflare.com",
   rustfsUserGroupsUrl:
     import.meta.env.VITE_CLOUD_RUSTFS_CONSOLE_URL ||
-    "https://partition-proudly-forecasts-infrastructure.trycloudflare.com/rustfs/console/user-groups/",
+    "https://rack-preserve-lovely-denied.trycloudflare.com/rustfs/console/user-groups/",
   rustfsUsersUrl:
     import.meta.env.VITE_CLOUD_RUSTFS_USERS_URL ||
-    "https://partition-proudly-forecasts-infrastructure.trycloudflare.com/rustfs/console/users/",
+    "https://rack-preserve-lovely-denied.trycloudflare.com/rustfs/console/users/",
   rustfsBucketsUrl:
     import.meta.env.VITE_CLOUD_RUSTFS_BUCKETS_URL ||
-    "https://partition-proudly-forecasts-infrastructure.trycloudflare.com/rustfs/console/browser/parkguard-bay-snapshots",
+    "https://rack-preserve-lovely-denied.trycloudflare.com/rustfs/console/browser/parkguard-bay-snapshots",
   mailpitUrl:
     import.meta.env.VITE_CLOUD_MAILPIT_URL ||
-    "https://year-finger-price-favors.trycloudflare.com/",
+    "https://ballot-fossil-feeding-hydraulic.trycloudflare.com/",
   monitUrl:
     import.meta.env.VITE_CLOUD_MONIT_URL ||
-    "https://include-thu-journalists-aim.trycloudflare.com/",
+    "https://expand-authentication-valley-flux.trycloudflare.com/",
   githubActionsUrl: "https://github.com/RidgeRacer007/ParkGuard-IoT/actions"
 };
 
