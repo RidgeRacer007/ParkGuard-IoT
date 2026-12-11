@@ -27,34 +27,79 @@ export default function LoginPage({ onLoginSuccess, onClose }) {
     }
   }
 
+  function fillCredentials(demoEmail, demoPass) {
+    setMode("login");
+    setEmail(demoEmail);
+    setPassword(demoPass);
+    setError("");
+  }
+
+  const wrapperClass = onClose
+    ? "fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+    : "min-h-screen flex items-center justify-center bg-[#050a08] px-4 py-8 text-emerald-50";
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
-      onClick={onClose}
+      className={wrapperClass}
+      onClick={onClose ? onClose : undefined}
     >
       <div
         className="w-full max-w-md rounded-2xl border border-emerald-700/60 bg-[#09130f] p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-emerald-500 text-slate-950 font-black flex items-center justify-center">
               PG
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white">ParkGuard API Sign In</h2>
-              <p className="text-xs text-emerald-200/60">
-                JWT Auth for live PostgreSQL + Redis backend
+              <p className="font-mono text-[10px] uppercase tracking-widest text-emerald-400">
+                ParkGuard Control Room
               </p>
+              <h1 className="text-lg font-bold text-white">JWT Auth Sign In</h1>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-emerald-800 px-2.5 py-1 font-mono text-xs text-emerald-200 hover:bg-emerald-950"
-          >
-            Close
-          </button>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-emerald-800 px-2.5 py-1 font-mono text-xs text-emerald-200 hover:bg-emerald-950"
+            >
+              Close
+            </button>
+          )}
+        </div>
+
+        {/* Visible JWT Demo Credentials Box */}
+        <div className="mb-5 rounded-xl border border-emerald-800/70 bg-[#050a08] p-3.5 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[11px] font-bold text-emerald-300">
+              JWT Auth Credentials
+            </span>
+            <span className="font-mono text-[10px] text-emerald-200/60">
+              Click to autofill
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => fillCredentials("watchman@parkguard.local", "watchman123")}
+              className="flex-1 text-left rounded-lg border border-emerald-900 bg-[#09130f] hover:border-emerald-400 px-2.5 py-1.5 font-mono text-[11px] text-emerald-100 transition-colors"
+            >
+              <div className="font-bold text-emerald-300">Watchman</div>
+              <div className="text-[10px] text-emerald-200/80">watchman@parkguard.local</div>
+              <div className="text-[10px] text-amber-300/90">Pass: watchman123</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => fillCredentials("manager@parkguard.local", "manager123")}
+              className="flex-1 text-left rounded-lg border border-emerald-900 bg-[#09130f] hover:border-emerald-400 px-2.5 py-1.5 font-mono text-[11px] text-emerald-100 transition-colors"
+            >
+              <div className="font-bold text-emerald-300">Manager</div>
+              <div className="text-[10px] text-emerald-200/80">manager@parkguard.local</div>
+              <div className="text-[10px] text-amber-300/90">Pass: manager123</div>
+            </button>
+          </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -82,7 +127,7 @@ export default function LoginPage({ onLoginSuccess, onClose }) {
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder="watchman123"
               className="w-full rounded-lg border border-emerald-900 bg-[#050a08] px-3 py-2 text-sm text-white focus:border-emerald-400 focus:outline-none"
             />
           </div>
@@ -117,7 +162,7 @@ export default function LoginPage({ onLoginSuccess, onClose }) {
             {loading
               ? "Authenticating..."
               : mode === "login"
-              ? "Sign In"
+              ? "Sign In with JWT"
               : "Create Account"}
           </button>
         </form>
@@ -135,7 +180,7 @@ export default function LoginPage({ onLoginSuccess, onClose }) {
               ? "Need an account? Register"
               : "Already registered? Sign In"}
           </button>
-          <span className="font-mono text-[11px]">Demo: watchman@parkguard.local</span>
+          <span className="font-mono text-[10px]">PostgreSQL + Redis Protected</span>
         </div>
       </div>
     </div>

@@ -576,6 +576,17 @@ export default function App() {
   const selectedBay =
     visibleBays.find((b) => b.id === selectedBayId) || visibleBays[0] || bays[0];
 
+  if (!user) {
+    return (
+      <LoginPage
+        onLoginSuccess={(u) => {
+          setUser(u);
+          setShowLoginModal(false);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#050a08] text-emerald-50">
       {/* Top Header & Navigation */}
