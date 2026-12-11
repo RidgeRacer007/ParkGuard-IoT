@@ -302,7 +302,7 @@ export default function SystemTab() {
               desc: "Monitors PostgreSQL, Redis/Valkey, RustFS S3 & Mailpit (~30s auto-restart)."
             }
           ]
-            .filter((item) => item.href && item.href.startsWith("https://"))
+            .filter((item) => item.href && /^https?:\/\//.test(item.href))
             .map((item) => (
               <a
                 key={item.title}
@@ -314,7 +314,7 @@ export default function SystemTab() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-[10px] text-emerald-400">{item.tag}</span>
                   <span className="font-mono text-[11px] text-emerald-300 group-hover:translate-x-0.5 transition-transform">
-                    Open HTTPS ↗
+                    {item.href.startsWith("https://") ? "Open HTTPS ↗" : "Open Local ↗"}
                   </span>
                 </div>
                 <div className="mt-1 text-sm font-bold text-white">{item.title}</div>
