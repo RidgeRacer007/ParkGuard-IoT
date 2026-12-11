@@ -3,6 +3,7 @@ import { config } from "./config.js";
 import { pool } from "./db/pool.js";
 import { startEscalationWorker } from "./services/escalation.js";
 import { redisStore } from "./services/redisStore.js";
+import { startTelegramBotWorker } from "./services/telegram.js";
 
 const app = createApp();
 
@@ -22,12 +23,14 @@ async function start() {
   }
 
   const escalationTimer = startEscalationWorker();
+  const telegramTimer = startTelegramBotWorker();
   const server = app.listen(config.port, () => {
     console.log(`ParkGuard API listening on http://localhost:${config.port}`);
   });
 
   const shutdown = async () => {
     clearInterval(escalationTimer);
+    if (telegramTimer) clearInterval(telegramTimer);
     server.close();
     await redisStore.disconnect().catch(() => {});
     await pool.end().catch(() => {});

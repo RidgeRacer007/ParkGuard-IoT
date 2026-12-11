@@ -2,9 +2,18 @@ import { Router } from "express";
 import { pool } from "../db/pool.js";
 import { requireUserJwt } from "../middleware/auth.js";
 import { resolveSnapshotUrl } from "../services/storage.js";
-import { buildTelegramAlertPayload, dispatchTelegramAlert } from "../services/telegram.js";
+import {
+  buildTelegramAlertPayload,
+  dispatchTelegramAlert,
+  getTelegramBotStatus
+} from "../services/telegram.js";
 
 const router = Router();
+
+router.get("/telegram-status", async (_req, res) => {
+  const status = await getTelegramBotStatus();
+  return res.json(status);
+});
 
 async function resolveContextBay(bayCode, fallback = {}) {
   try {
@@ -91,7 +100,7 @@ router.post("/", requireUserJwt, async (req, res) => {
   });
 
   const delivery =
-    send_telegram || telegram_bot_token
+    send_telegram !== false
       ? await dispatchTelegramAlert(telegramPayload, {
           botToken: telegram_bot_token,
           chatId: telegram_chat_id

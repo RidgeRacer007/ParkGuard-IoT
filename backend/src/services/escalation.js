@@ -2,6 +2,7 @@ import { config } from "../config.js";
 import { pool } from "../db/pool.js";
 import { sendAlertEmail } from "./mailer.js";
 import { resolveSnapshotUrl } from "./storage.js";
+import { buildTelegramAlertPayload, dispatchTelegramAlert } from "./telegram.js";
 
 export async function notifyWatchman(incident, bay, reading) {
   const snapshotUrl = incident.photo_s3_key
@@ -23,6 +24,19 @@ export async function notifyWatchman(incident, bay, reading) {
     subject,
     textBody
   });
+
+  if (incident.alert_level >= 2) {
+    const tgPayload = buildTelegramAlertPayload({
+      bayCode: bay.bay_code,
+      floor: bay.floor || "B2",
+      bayLat: bay.registered_lat ?? 19.076,
+      bayLng: bay.registered_lng ?? 72.8777,
+      classification: incident.classification,
+      alertLevel: incident.alert_level,
+      photoUrl: snapshotUrl.startsWith("http") ? snapshotUrl : null
+    });
+    await dispatchTelegramAlert(tgPayload).catch(() => {});
+  }
 }
 
 export async function escalateOverdueIncidents() {

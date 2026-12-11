@@ -78,5 +78,6 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload)
     }),
+  getTelegramStatus: () => apiFetch("/api/phone-location/telegram-status"),
   getSystemCloud: () => apiFetch("/api/system/cloud")
 };

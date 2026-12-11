@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
 import LeafletMap from "./LeafletMap";
 
@@ -83,8 +83,27 @@ export default function PhoneToolsTab({
   const [chatId, setChatId] = useState(() => localStorage.getItem(CHAT_STORAGE_KEY) || "");
   const [telegramData, setTelegramData] = useState(null);
   const [deliveryInfo, setDeliveryInfo] = useState(null);
+  const [botStatus, setBotStatus] = useState(null);
   const [sending, setSending] = useState(false);
   const [actionBanner, setActionBanner] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    function refreshStatus() {
+      api
+        .getTelegramStatus()
+        .then((res) => {
+          if (active && res) setBotStatus(res);
+        })
+        .catch(() => {});
+    }
+    refreshStatus();
+    const timer = setInterval(refreshStatus, 4000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
 
   const activeBay = useMemo(
     () => bays.find((b) => b.bay_code === targetBayCode) || defaultBay,
@@ -303,27 +322,41 @@ export default function PhoneToolsTab({
           </div>
 
           <div className="rounded-xl border border-emerald-950 bg-[#050a08] p-3.5 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[11px] font-bold text-emerald-300">
-                LIVE TELEGRAM BOT PUSH (OPTIONAL)
+                {botStatus?.configured
+                  ? `BOT ONLINE: @${botStatus.botUsername}`
+                  : "LIVE TELEGRAM BOT PUSH"}
               </span>
-              <span className="font-mono text-[10px] text-emerald-200/60">
-                @BotFather token + Chat ID
-              </span>
+              <a
+                href={botStatus?.botUrl || "https://t.me/ParkGuardAlert_bot"}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded border border-sky-600/70 bg-sky-950/50 px-2 py-0.5 font-mono text-[10px] text-sky-300 hover:border-sky-400"
+              >
+                Open @{botStatus?.botUsername || "ParkGuardAlert_bot"} ↗
+              </a>
             </div>
+            <p className="text-[11px] text-emerald-100/75">
+              {botStatus?.paired
+                ? `Auto-paired to Telegram Chat ID ${botStatus.pairedChatId}${
+                    botStatus.pairedUsername ? ` (@${botStatus.pairedUsername})` : ""
+                  }. Click below to push directly to your phone!`
+                : "Open your bot on Telegram and tap Start (/start) once—ParkGuard auto-detects your Chat ID (or enter an override below)."}
+            </p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <input
                 type="password"
                 value={botToken}
                 onChange={(e) => saveCredentials(e.target.value, chatId)}
-                placeholder="Bot Token (123456:ABC...)"
+                placeholder={botStatus?.configured ? "Server Bot Token active (optional override)" : "Bot Token (123456:ABC...)"}
                 className="rounded-lg border border-emerald-900 bg-[#09130f] px-3 py-2 font-mono text-xs text-white focus:border-emerald-400 focus:outline-none"
               />
               <input
                 type="text"
                 value={chatId}
                 onChange={(e) => saveCredentials(botToken, e.target.value)}
-                placeholder="Telegram Chat ID"
+                placeholder={botStatus?.pairedChatId ? `Paired: ${botStatus.pairedChatId}` : "Chat ID (auto after /start)"}
                 className="rounded-lg border border-emerald-900 bg-[#09130f] px-3 py-2 font-mono text-xs text-white focus:border-emerald-400 focus:outline-none"
               />
             </div>
