@@ -25,6 +25,8 @@ export const config = {
   sesEndpoint: process.env.SES_ENDPOINT || "",
   watchmanEmail: process.env.WATCHMAN_EMAIL || "",
   managerEmail: process.env.MANAGER_EMAIL || "",
+  telegramBotToken: process.env.TELEGRAM_BOT_TOKEN || "",
+  telegramChatId: process.env.TELEGRAM_CHAT_ID || "",
   publicBaseUrl,
   cloudLinks: {
     dashboardUrl: process.env.CLOUD_FRONTEND_URL || "https://parkguard-iot.netlify.app",

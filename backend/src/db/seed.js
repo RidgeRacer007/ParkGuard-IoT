@@ -27,7 +27,9 @@ async function runSeed() {
 
   const defaultBays = [
     { code: "B2-04", floor: "B2", lat: 19.076, lng: 72.8777, key: "pg-dev-b2-04-key" },
-    { code: "B2-05", floor: "B2", lat: 19.0761, lng: 72.8778, key: "pg-dev-b2-05-key" }
+    { code: "B2-05", floor: "B2", lat: 19.0761, lng: 72.8778, key: "pg-dev-b2-05-key" },
+    { code: "EV-B1-02", floor: "B1", lat: 19.0748, lng: 72.8759, key: "pg-dev-ev-b1-02-key" },
+    { code: "ENTRY-01", floor: "G", lat: 19.0772, lng: 72.8791, key: "pg-dev-entry-01-key" }
   ];
 
   for (const bay of defaultBays) {

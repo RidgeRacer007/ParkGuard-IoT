@@ -18,7 +18,7 @@ const TABS = [
   { id: "locations", label: "Locations" },
   { id: "response", label: "Response" },
   { id: "scenarios", label: "Scenarios" },
-  { id: "tools", label: "Phone GPS" },
+  { id: "tools", label: "Phone GPS & Bot" },
   { id: "system", label: "System" }
 ];
 
@@ -37,14 +37,15 @@ const INITIAL_BAYS = [
     alert_level: 0,
     risk_score: 12,
     confidence: 97,
+    photo_url: "/assets/incidents/b2-04-vehicle-fire.png",
     last_seen_at: new Date().toISOString()
   },
   {
     id: 2,
     bay_code: "B2-05",
     floor: "B2",
-    registered_lat: 19.0764,
-    registered_lng: 72.8782,
+    registered_lat: 19.0761,
+    registered_lng: 72.8778,
     mq135_raw: 110,
     mq4_raw: 82,
     temp_c: 26.9,
@@ -53,6 +54,24 @@ const INITIAL_BAYS = [
     alert_level: 0,
     risk_score: 10,
     confidence: 98,
+    photo_url: "/assets/incidents/b2-05-cng-leak.jpg",
+    last_seen_at: new Date().toISOString()
+  },
+  {
+    id: 3,
+    bay_code: "ENTRY-01",
+    floor: "G",
+    registered_lat: 19.0772,
+    registered_lng: 72.8791,
+    mq135_raw: 320,
+    mq4_raw: 130,
+    temp_c: 30.2,
+    humidity: 52,
+    classification: "exhaust",
+    alert_level: 1,
+    risk_score: 28,
+    confidence: 85,
+    photo_url: "/assets/incidents/entry-01-exhaust.jpg",
     last_seen_at: new Date().toISOString()
   }
 ];
@@ -709,7 +728,13 @@ export default function App() {
         )}
 
         {activeTab === "tools" && (
-          <PhoneToolsTab authenticated={Boolean(user && apiConnected)} />
+          <PhoneToolsTab
+            authenticated={Boolean(user && apiConnected)}
+            bays={bays}
+            incidents={incidents}
+            selectedBay={selectedBay}
+            onAcknowledge={handleAcknowledge}
+          />
         )}
 
         {activeTab === "system" && <SystemTab />}

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { pool } from "../db/pool.js";
 import { requireUserJwt } from "../middleware/auth.js";
 import { redisStore } from "../services/redisStore.js";
+import { resolveSnapshotUrl } from "../services/storage.js";
 
 const router = Router();
 
@@ -16,28 +17,41 @@ router.get("/", requireUserJwt, async (_req, res, next) => {
     const enriched = await Promise.all(
       bays.map(async (bay) => {
         const cached = await redisStore.getBayLatest(bay.bay_code);
-        if (cached) {
-          return { ...bay, ...cached };
-        }
-
-        const { rows: latest } = await pool.query(
-          `SELECT mq135_raw, mq4_raw, temp_c, humidity, classification, alert_level, recorded_at
-           FROM telemetry
-           WHERE bay_id = $1
-           ORDER BY recorded_at DESC
-           LIMIT 1`,
-          [bay.id]
-        );
-        return {
-          ...bay,
-          ...(latest[0] || {
+        let bayState = cached;
+        if (!bayState) {
+          const { rows: latest } = await pool.query(
+            `SELECT mq135_raw, mq4_raw, temp_c, humidity, classification, alert_level, recorded_at
+             FROM telemetry
+             WHERE bay_id = $1
+             ORDER BY recorded_at DESC
+             LIMIT 1`,
+            [bay.id]
+          );
+          bayState = latest[0] || {
             mq135_raw: null,
             mq4_raw: null,
             temp_c: null,
             humidity: null,
             classification: "normal",
             alert_level: 0
-          })
+          };
+        }
+
+        const { rows: incRows } = await pool.query(
+          `SELECT photo_s3_key
+           FROM incidents
+           WHERE bay_id = $1 AND photo_s3_key IS NOT NULL
+           ORDER BY created_at DESC
+           LIMIT 1`,
+          [bay.id]
+        );
+        const photoS3Key = incRows[0]?.photo_s3_key || null;
+        const photoUrl = photoS3Key ? await resolveSnapshotUrl(photoS3Key) : null;
+
+        return {
+          ...bay,
+          ...bayState,
+          ...(photoS3Key ? { photo_s3_key: photoS3Key, photo_url: photoUrl } : {})
         };
       })
     );

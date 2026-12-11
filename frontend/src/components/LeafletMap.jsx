@@ -1,15 +1,27 @@
 import React, { useEffect, useRef } from "react";
 
+const TONE_STYLE = {
+  emergency: { color: "#ef4444", radius: 11 },
+  alarm: { color: "#f97316", radius: 9.5 },
+  warning: { color: "#f59e0b", radius: 8.5 },
+  archive: { color: "#f59e0b", radius: 8.5 },
+  bay: { color: "#10b981", radius: 8 },
+  normal: { color: "#10b981", radius: 8 }
+};
+
 export default function LeafletMap({
   center = [19.076, 72.8777],
   zoom = 11,
   markers = [],
   heightClass = "h-80",
-  ariaLabel = "Interactive map"
+  ariaLabel = "Interactive map",
+  onHoverMarker
 }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const layerGroupRef = useRef(null);
+  const hoverCbRef = useRef(onHoverMarker);
+  hoverCbRef.current = onHoverMarker;
 
   useEffect(() => {
     const L = window.L;
@@ -37,39 +49,54 @@ export default function LeafletMap({
   }, []);
 
   useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.setView(center, zoom);
+  }, [center[0], center[1], zoom]);
+
+  useEffect(() => {
     const L = window.L;
     const map = mapRef.current;
     const group = layerGroupRef.current;
     if (!L || !map || !group) return;
 
-    map.setView(center, zoom);
     group.clearLayers();
 
     markers.forEach((m) => {
       if (m.lat == null || m.lng == null) return;
-      const color =
-        m.tone === "emergency"
-          ? "#ef4444"
-          : m.tone === "alarm"
-          ? "#f97316"
-          : m.tone === "bay"
-          ? "#10b981"
-          : "#f59e0b";
+      const tone = TONE_STYLE[m.tone] || TONE_STYLE.bay;
 
       const circle = L.circleMarker([m.lat, m.lng], {
-        radius: m.tone === "emergency" ? 11 : 8,
-        color,
-        fillColor: color,
-        fillOpacity: 0.7,
-        weight: 2
+        radius: tone.radius,
+        color: tone.color,
+        fillColor: tone.color,
+        fillOpacity: 0.78,
+        weight: 2.5
       });
 
-      if (m.popupHtml) {
-        circle.bindPopup(m.popupHtml);
+      const cardHtml = m.hoverHtml || m.popupHtml;
+      if (cardHtml) {
+        circle.bindTooltip(cardHtml, {
+          direction: "top",
+          offset: [0, -10],
+          opacity: 1,
+          className: "pg-map-tooltip"
+        });
       }
+      if (m.popupHtml || m.hoverHtml) {
+        circle.bindPopup(m.popupHtml || m.hoverHtml);
+      }
+
+      circle.on("mouseover", () => {
+        if (hoverCbRef.current) hoverCbRef.current(m);
+      });
+      circle.on("click", () => {
+        if (hoverCbRef.current) hoverCbRef.current(m);
+      });
+
       circle.addTo(group);
     });
-  }, [center[0], center[1], zoom, JSON.stringify(markers)]);
+  }, [JSON.stringify(markers)]);
 
   if (typeof window !== "undefined" && !window.L) {
     return (
